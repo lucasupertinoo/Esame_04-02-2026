@@ -22,12 +22,13 @@ class View:
         self.btn_cerca_percorso = None
         self.list_risultato = None
         self.toggle_tema = None
+        self.ruoli = None
 
     def set_controller(self, controller):
         self._controller = controller
 
     def popola_dropdown_ruolo(self, ruoli):
-        self.dd_ruolo.options = [ft.dropdown.Option(text=r) for r in ruoli]
+        self.dd_ruolo.options = [ft.DropdownOption(key=r, text=r) for r in ruoli]
         self.dd_ruolo.update()
 
     def show_alert(self, message):
