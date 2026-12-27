@@ -54,3 +54,41 @@ class Model:
         peso_uscenti = self.G.out_degree(artista, weight="weight")
         delta = peso_uscenti - peso_entranti
         return delta
+
+    def cerca_cammino_massimo(self, L, partenza):
+
+        try:
+            L = int(L)
+        except ValueError:
+            return [], 0
+
+        if self.G.number_of_edges() == 0:
+            return [], 0
+        if L not in range(3, self.G.number_of_nodes()+1):
+            return [], 0
+
+        best_path = []
+        visti = set()
+        best_peso = float("-inf")
+
+        def ricorsione(parziale, peso_corrente):
+            nonlocal best_path, best_peso
+
+            if len(parziale) == L:
+                if peso_corrente > best_peso:
+                    best_peso = peso_corrente
+                    best_path = parziale.copy()
+                return
+
+            ultimo = parziale[-1]
+
+            for vicino in self.G.predecessors(ultimo):  # Predecessors guarda gli archi entranti
+                if vicino in parziale or (vicino, len(parziale)) in visti:
+                    continue
+                visti.add((vicino, len(parziale)))
+                parziale.append(vicino)
+                ricorsione(parziale, peso_corrente + self.G[vicino][ultimo]["weight"])
+                parziale.pop()
+
+        ricorsione([partenza], 0)
+        return best_path, best_peso

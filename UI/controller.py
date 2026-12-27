@@ -29,6 +29,10 @@ class Controller:
 
         self._view.dd_ruolo.value = None
         self._view.btn_classifica.disabled = False
+        self._view.popola_dropdown_iniziale(self._model.G.nodes())
+        self._view.dd_iniziale.value = None
+        self._view.dd_iniziale.disabled = False
+        self._view.btn_cerca_percorso.disabled = False
         self._view.update()
 
     def handle_classifica(self, e):
@@ -43,5 +47,43 @@ class Controller:
             nome = artista[0]
             delta = artista[1]
             self._view.list_risultato.controls.append(ft.Text(f"{nome} -> {delta}"))
+
+        self._view.update()
+
+    def genera_percorso(self, e):
+
+        # METTI I RETURN SOTTO GLI ALERT!!!! SEMPRE!!!
+
+        if not self._view.input_L.value:
+            self._view.show_alert("Immettere un valore!")
+            return
+        valore = self._view.input_L.value
+
+        try:
+            L = int(valore)
+        except ValueError:
+            self._view.show_alert("La lunghezza deve essere un numero intero")
+            return
+        n = self._model.G.number_of_nodes()
+        if L < 3 or L > n:
+            self._view.show_alert(f"La lunghezza deve essere compresa tra 3 e {n}")
+            return
+
+        if self._view.dd_iniziale.value is None:
+            self._view.show_alert("Selezionare un artista!")
+            return
+        artista = self._model.artists[int(self._view.dd_iniziale.value)]    # Me lo vado a prendere nella lista creata
+
+        percorso, costo = self._model.cerca_cammino_massimo(valore, artista)
+        if not percorso:
+            self._view.show_alert("Nessun percorso trovato!")
+            return
+
+        self._view.list_risultato.controls.clear()
+        self._view.list_risultato.controls.append(
+            ft.Text(f"Percorso ottimo:"))
+        for i, elemento in enumerate(percorso, 1):
+            self._view.list_risultato.controls.append(ft.Text(f"{i}. {elemento}"))
+        self._view.list_risultato.controls.append(ft.Text(f"peso totale = {costo}"))
 
         self._view.update()
