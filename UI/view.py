@@ -28,11 +28,15 @@ class View:
         self._controller = controller
 
     def popola_dropdown_ruolo(self, ruoli):
-        self.dd_ruolo.options = [ft.DropdownOption(key=r, text=r) for r in ruoli]
+        self.dd_ruolo.options = []
+        for r in ruoli:
+            self.dd_ruolo.options.append(ft.DropdownOption(key=r, text=r))
         self.dd_ruolo.update()
 
     def popola_dropdown_iniziale(self, artisti):
-        self.dd_iniziale.options = [ft.DropdownOption(key=str(a.artist_id), text=str(a)) for a in artisti]
+        self.dd_iniziale.options = []
+        for a in artisti:
+            self.dd_iniziale.options.append(ft.DropdownOption(key=str(a.artist_id), text=str(a)))
         self.dd_iniziale.update()
 
     def show_alert(self, message):
@@ -42,6 +46,9 @@ class View:
         self._page.update()
 
     def load_interface(self):
+
+        # Controlla se hai delle robe incomplete (mancanze di onclick o cose disabilitate)
+
         self.txt_title = ft.Text("Gestione Artisti", size=30, weight=ft.FontWeight.BOLD)
 
         self.dd_ruolo = ft.Dropdown(label="Seleziona ruolo artista", width=250)

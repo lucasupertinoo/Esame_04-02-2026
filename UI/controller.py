@@ -6,6 +6,7 @@ class Controller:
         self._model = model
 
     def load_interface(self):
+        # Se ho dei dropdown posso definire chi li popola nella view e lanciarli nel controller
         self._view.load_interface()
         ruoli = self._model.get_ruoli()
         self._view.popola_dropdown_ruolo(ruoli)
@@ -26,6 +27,8 @@ class Controller:
             ft.Text(f" Numero di nodi: {self._model.G.number_of_nodes()}"))
         self._view.list_risultato.controls.append(
             ft.Text(f" Numero di collegamenti: {self._model.G.number_of_edges()}"))
+
+        # Prima faccio i controlli, poi scrivo, poi tocco tutto quello che serve nella view (togli disabled, view update...)
 
         self._view.dd_ruolo.value = None
         self._view.btn_classifica.disabled = False

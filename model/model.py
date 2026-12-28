@@ -21,7 +21,8 @@ class Model:
 
         if artisti is None:
             return
-        self.artists = {oggetto.artist_id: oggetto for oggetto in artisti}
+        for oggetto in artisti:
+            self.artists[oggetto.artist_id] = oggetto
 
         for artista in artisti:
             if artista not in self.G.nodes():
@@ -33,7 +34,8 @@ class Model:
                 self.G.add_edge(a1, a2, weight=abs(peso))
             elif peso > 0:
                 self.G.add_edge(a2, a1, weight=abs(peso))
-        return True
+
+        return True   # Non mettessi questo punto avrei una restituzione di None che rischierebbe di triggerare controlli che non dovrebbe
 
     def calcolapeso(self, a1, a2):
         return a1.num_objects - a2.num_objects
@@ -60,35 +62,38 @@ class Model:
         try:
             L = int(L)
         except ValueError:
-            return [], 0
+            return [], 0    # Anche in queste return è meglio restituire lo stesso numero di dati della return finale
 
         if self.G.number_of_edges() == 0:
             return [], 0
         if L not in range(3, self.G.number_of_nodes()+1):
             return [], 0
 
-        best_path = []
-        visti = set()
-        best_peso = float("-inf")
+        self.best_path = []
+        visti = set()   # Utile quando non vogliamo ripetizioni
+        self.best_peso = float("-inf")  # -inf con il massimo, inf con il minimo
 
         def ricorsione(parziale, peso_corrente):
-            nonlocal best_path, best_peso
 
+        # Se ho delle condizioni terminali le metto subito; se avessi la ricerca del cammino minimo metterei un return e basta
             if len(parziale) == L:
-                if peso_corrente > best_peso:
-                    best_peso = peso_corrente
-                    best_path = parziale.copy()
+                if peso_corrente > self.best_peso:  # Cambio i saves quando supero la condizione da massimizzare o minimizzare
+                    self.best_peso = peso_corrente
+                    self.best_path = parziale.copy()
                 return
 
-            ultimo = parziale[-1]
+            ultimo = parziale[-1]   # Fondamentale sempre
 
-            for vicino in self.G.predecessors(ultimo):  # Predecessors guarda gli archi entranti
+            for vicino in self.G.neighbors(ultimo):
                 if vicino in parziale or (vicino, len(parziale)) in visti:
                     continue
                 visti.add((vicino, len(parziale)))
                 parziale.append(vicino)
-                ricorsione(parziale, peso_corrente + self.G[vicino][ultimo]["weight"])
+                ricorsione(parziale, peso_corrente + self.G[ultimo][vicino]["weight"])
                 parziale.pop()
 
         ricorsione([partenza], 0)
-        return best_path, best_peso
+        return self.best_path, self.best_peso
+
+    # Al posto di neighbors si può usare predecessors per invertire lo sguardo sugli archi e guardare chi viene prima
+    # Allo stesso tempo però devo andare ad invertire ultimo e vicino in parentesi a riga 92
